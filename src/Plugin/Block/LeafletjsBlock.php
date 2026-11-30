@@ -135,7 +135,7 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
       '#description' => $this->t('Upload a .csv or a .json file with correct format. README.md file for more info.'),
       '#upload_location' => 'public://leafletjs/',
       '#upload_validators' => [
-        'file_validate_extensions' => ['csv json geojson'],
+        'FileExtension' => ['extensions' => 'csv json geojson'],
       ],
       '#default_value' => $this->configuration['custom_location_file'] ? [$this->configuration['custom_location_file']] : NULL,
     ];
