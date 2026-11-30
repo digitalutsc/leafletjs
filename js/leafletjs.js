@@ -287,7 +287,7 @@
           for (var i = 0; i < addressPoints.length; i++) {
             var a = addressPoints[i];
             var marker = L.marker([a[0], a[1]], {title: a[2]});
-            marker.bindPopup('<div><img src="' + a[3] + '" class="popup-thumbnail" alt="' + a[2] + '" onerror="this.style.display=\'none\'"><br><a href="' + a[4] + '" target="_blank" class="popup-title">' + a[2] + '</a></div>');
+            marker.bindPopup('<div><img src="' + esc(a[3]) + '" class="popup-thumbnail" alt="' + esc(a[2]) + '" onerror="this.style.display=\'none\'"><br><a href="' + esc(a[4]) + '" target="_blank" class="popup-title">' + esc(a[2]) + '</a></div>');
             markers.addLayer(marker);
           }
         }
