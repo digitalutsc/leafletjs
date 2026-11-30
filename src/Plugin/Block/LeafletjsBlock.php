@@ -280,8 +280,10 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
             $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
 
             // Filename.
+            // createFilename() adds a suffix if a file saved in the same
+            // second already has this name, so neither overwrites the other.
             $filename = 'addressPoints_' . time() . '.js';
-            $file_uri = $directory . '/' . $filename;
+            $file_uri = $this->fileSystem->createFilename($filename, $directory);
 
             file_put_contents($file_uri, $file_content);
 
