@@ -229,17 +229,16 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
             }
             elseif ($extension === 'csv') {
               // CSV.
-              $lines = str_getcsv($file_contents, "\n");
+              // Read the file as one CSV document, so a quoted field keeps
+              // its commas. Blank lines come back as [NULL] and are skipped.
+              $handle = fopen('php://temp', 'r+');
+              fwrite($handle, $file_contents);
+              rewind($handle);
               // Remove header.
-              array_shift($lines);
+              fgetcsv($handle, 0, ',', '"', '\\');
               $address_points = [];
 
-              foreach ($lines as $line) {
-                if (empty(trim($line))) {
-                  continue;
-                }
-                $row = str_getcsv($line);
-
+              while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== FALSE) {
                 if (count($row) >= 2 && !empty(trim($row[0])) && !empty(trim($row[1]))) {
                   $coords = array_map('trim', explode(',', $row[1]));
                   if (count($coords) >= 2) {
@@ -258,6 +257,7 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
                   }
                 }
               }
+              fclose($handle);
 
               if (empty($address_points)) {
                 $this->messenger()->addError($this->t('No valid locations in CSV'));
