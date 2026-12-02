@@ -135,7 +135,7 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
       '#description' => $this->t('Upload a .csv or a .json file with correct format. README.md file for more info.'),
       '#upload_location' => 'public://leafletjs/',
       '#upload_validators' => [
-        'file_validate_extensions' => ['csv json geojson'],
+        'FileExtension' => ['extensions' => 'csv json geojson'],
       ],
       '#default_value' => $this->configuration['custom_location_file'] ? [$this->configuration['custom_location_file']] : NULL,
     ];
@@ -229,17 +229,16 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
             }
             elseif ($extension === 'csv') {
               // CSV.
-              $lines = str_getcsv($file_contents, "\n");
+              // Read the file as one CSV document, so a quoted field keeps
+              // its commas. Blank lines come back as [NULL] and are skipped.
+              $handle = fopen('php://temp', 'r+');
+              fwrite($handle, $file_contents);
+              rewind($handle);
               // Remove header.
-              array_shift($lines);
+              fgetcsv($handle, 0, ',', '"', '\\');
               $address_points = [];
 
-              foreach ($lines as $line) {
-                if (empty(trim($line))) {
-                  continue;
-                }
-                $row = str_getcsv($line);
-
+              while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== FALSE) {
                 if (count($row) >= 2 && !empty(trim($row[0])) && !empty(trim($row[1]))) {
                   $coords = array_map('trim', explode(',', $row[1]));
                   if (count($coords) >= 2) {
@@ -258,6 +257,7 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
                   }
                 }
               }
+              fclose($handle);
 
               if (empty($address_points)) {
                 $this->messenger()->addError($this->t('No valid locations in CSV'));
@@ -280,8 +280,10 @@ class LeafletjsBlock extends BlockBase implements ContainerFactoryPluginInterfac
             $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
 
             // Filename.
+            // createFilename() adds a suffix if a file saved in the same
+            // second already has this name, so neither overwrites the other.
             $filename = 'addressPoints_' . time() . '.js';
-            $file_uri = $directory . '/' . $filename;
+            $file_uri = $this->fileSystem->createFilename($filename, $directory);
 
             file_put_contents($file_uri, $file_content);
 

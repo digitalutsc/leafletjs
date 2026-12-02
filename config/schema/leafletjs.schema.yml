@@ -1,0 +1,24 @@
+block.settings.leafletjs_block:
+  type: block_settings
+  label: 'LeafletJS block'
+  mapping:
+    map_height:
+      type: string
+      label: 'Map height'
+    custom_location_file:
+      type: integer
+      label: 'Location data file ID'
+      nullable: true
+    override_autofit:
+      type: boolean
+      label: 'Override auto-fit zoom and center'
+    default_lat:
+      type: string
+      label: 'Default latitude'
+    default_lon:
+      type: string
+      label: 'Default longitude'
+    default_zoom:
+      type: integer
+      label: 'Default zoom level'
+      nullable: true

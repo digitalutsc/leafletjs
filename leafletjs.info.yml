@@ -1,5 +1,7 @@
 name: 'LeafletJS'
 type: module
 description: 'Leaflet map with marker clustering using preprocessed CSV or Geojson'
-core_version_requirement: ^9 || ^10 || ^11
+core_version_requirement: ^10.2 || ^11
 package: 'Custom'
+dependencies:
+  - drupal:file

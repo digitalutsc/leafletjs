@@ -23,7 +23,6 @@
     }
   ],
   "require": {
-    "drupal/core": "^9 || ^10 || ^11",
     "drupal/views_data_export": "^1.10",
     "drupal/views_geojson": "^1.4",
     "drupal/geolocation": "^4.0"
